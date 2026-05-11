@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Historia de Carlos – Conecta2</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #0B1D35;
+  --azul2: #132844;
+  --azul3: #1B3A6B;
+  --acento: #F97316;
+  --acento2: #FB923C;
+  --blanco: #FFFFFF;
+  --gris: #94A3B8;
+  --gris2: #CBD5E1;
+  --verde: #22C55E;
+  --rojo: #EF4444;
+  --amarillo: #FBBF24;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--azul);
+  color: var(--blanco);
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ════════ MENÚ SUPERIOR ════════ */
+#menu {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 52px;
+  background: rgba(11,29,53,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  z-index: 200;
+}
+#menu .brand {
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  color: var(--blanco);
+  display: flex; align-items: center; gap: 6px;
+}
+#menu .brand span { color: var(--acento); }
+#menu-nav {
+  display: flex;
+  gap: 4px;
+}
+.menu-btn {
+  background: none;
+  border: none;
+  color: var(--gris);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.menu-btn:hover { color: var(--blanco); background: rgba(255,255,255,0.07); }
+.menu-btn.visited { color: var(--gris2); }
+.menu-btn.active { color: var(--acento); background: rgba(249,115,22,0.1); }
+#menu-toggle {
+  display: none;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--blanco);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* ════════ BARRA DE PROGRESO ════════ */
+#progress {
+  position: fixed;
+  top: 52px; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--acento), var(--amarillo));
+  transition: width 0.6s ease;
+  z-index: 199;
+}
+
+/* ════════ SLIDES ════════ */
+.scene {
+  position: fixed;
+  inset: 52px 0 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px 80px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  overflow-y: auto;
+}
+.scene.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ════════ NAVEGACIÓN INFERIOR ════════ */
+#nav-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 64px;
+  background: rgba(11,29,53,0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  z-index: 200;
+}
+#chapter-label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--gris);
+  text-transform: uppercase;
+}
+#nav-btns { display: flex; gap: 10px; }
+.nav-arrow {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--blanco);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.25s;
+}
+.nav-arrow:hover:not(:disabled) {
+  background: rgba(249,115,22,0.2);
+  border-color: var(--acento);
+}
+.nav-arrow:disabled { opacity: 0.2; cursor: default; }
+
+/* ════════ BOTONES ════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 24px;
+  border-radius: 100px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  cursor: pointer; border: none;
+  transition: all 0.25s;
+}
+.btn-primary { background: var(--acento); color: #fff; }
+.btn-primary:hover { background: #ea6500; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(249,115,22,0.35); }
+.btn-outline { background: transparent; color: var(--blanco); border: 1.5px solid rgba(255,255,255,0.25); }
+.btn-outline:hover { border-color: var(--blanco); background: rgba(255,255,255,0.06); transform: translateY(-2px); }
+.btn-ghost { background: rgba(255,255,255,0.06); color: var(--blanco); border: 1px solid rgba(255,255,255,0.1); }
+.btn-ghost:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+.btn-choice {
+  display: block; width: 100%;
+  text-align: left;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  color: var(--blanco);
+  border-radius: 14px;
+  padding: 18px 22px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  margin-bottom: 12px;
+}
+.btn-choice:hover { background: rgba(249,115,22,0.1); border-color: var(--acento); transform: translateX(6px); }
+.btn-choice.selected { background: rgba(249,115,22,0.15); border-color: var(--acento); }
+.btn-choice .choice-icon { font-size: 1.4rem; margin-right: 12px; }
+
+/* ════════ TYPOGRAFÍA ════════ */
+.display {
+  font-family: 'Lora', serif;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.2;
+  margin-bottom: 24px;
+}
+.display em { color: var(--acento); font-style: normal; }
+.lead {
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  color: var(--gris2);
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+.label {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--acento);
+  margin-bottom: 16px;
+}
+.label.green { color: var(--verde); }
+.label.red { color: var(--rojo); }
+.label.gray { color: var(--gris); }
+
+/* ════════ TARJETAS ════════ */
+.card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 16px;
+  padding: 24px;
+  transition: all 0.3s;
+}
+.card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.18); }
+.card.orange { border-color: rgba(249,115,22,0.2); background: rgba(249,115,22,0.05); }
+.card.green { border-color: rgba(34,197,94,0.2); background: rgba(34,197,94,0.05); }
+.card.red { border-color: rgba(239,68,68,0.2); background: rgba(239,68,68,0.05); }
+
+/* ════════ GRID HELPERS ════════ */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+.col { display: flex; flex-direction: column; }
+.center { text-align: center; }
+.max800 { max-width: 800px; width: 100%; }
+.max900 { max-width: 900px; width: 100%; }
+.max1000 { max-width: 1000px; width: 100%; }
+
+/* ════════ ANIMACIONES ════════ */
+@keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.anim { opacity: 0; }
+.scene.active .anim { animation: fadeUp 0.6s forwards; }
+.scene.active .anim-d1 { animation-delay: 0.1s; }
+.scene.active .anim-d2 { animation-delay: 0.25s; }
+.scene.active .anim-d3 { animation-delay: 0.4s; }
+.scene.active .anim-d4 { animation-delay: 0.55s; }
+.scene.active .anim-d5 { animation-delay: 0.7s; }
+
+/* ════════ QUOTE ════════ */
+.quote {
+  border-left: 3px solid var(--acento);
+  padding: 16px 20px;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--gris2);
+  background: rgba(255,255,255,0.03);
+  border-radius: 0 10px 10px 0;
+  margin: 20px 0;
+}
+
+/* ════════ HIGHLIGHT BOX ════════ */
+.hbox {
+  background: linear-gradient(135deg, rgba(249,115,22,0.12), rgba(251,146,60,0.06));
+  border: 1px solid rgba(249,115,22,0.25);
+  border-radius: 16px;
+  padding: 24px 28px;
+}
+
+/* ════════ TIMELINE ════════ */
+.timeline { display: flex; flex-direction: column; gap: 16px; }
+.tline-item {
+  display: flex; gap: 16px; align-items: flex-start;
+}
+.tline-dot {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+  background: rgba(249,115,22,0.15);
+  border: 2px solid rgba(249,115,22,0.3);
+}
+.tline-content h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+.tline-content p { font-size: 0.85rem; color: var(--gris); line-height: 1.5; }
+
+/* ════════ STATS ════════ */
+.stat { text-align: center; }
+.stat .num {
+  font-family: 'Lora', serif;
+  font-size: 2.8rem;
+  color: var(--acento);
+  display: block;
+  animation: pulse 2s infinite;
+}
+.stat .lbl { font-size: 0.78rem; color: var(--gris); margin-top: 4px; }
+
+/* ════════ EMOTION METER ════════ */
+#emotion {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--gris);
+}
+#emotion-bar {
+  width: 80px; height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#emotion-fill {
+  height: 100%;
+  background: var(--acento);
+  transition: width 0.8s ease, background 0.8s ease;
+  border-radius: 2px;
+}
+
+/* ════════ DECISION PANEL ════════ */
+.decision-intro {
+  font-size: 0.95rem;
+  color: var(--gris2);
+  margin-bottom: 20px;
+  font-style: italic;
+}
+.choice-result {
+  display: none;
+  background: rgba(249,115,22,0.08);
+  border: 1px solid rgba(249,115,22,0.2);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 16px;
+  font-size: 0.9rem;
+  color: var(--gris2);
+  line-height: 1.6;
+  animation: fadeIn 0.4s forwards;
+}
+.choice-result.show { display: block; }
+
+/* ════════ RESPONSIVE ════════ */
+@media (max-width: 700px) {
+  .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  #menu-nav { display: none; }
+  #menu-nav.open { display: flex; flex-direction: column; position: fixed; top: 52px; left: 0; right: 0; background: var(--azul2); padding: 12px; z-index: 300; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  #menu-toggle { display: block; }
+  .display { font-size: 1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════ MENÚ SUPERIOR ════ -->
+<nav id="menu">
+  <div class="brand">Conecta<span>2</span></div>
+  <div id="menu-nav">
+    <button class="menu-btn active" onclick="goTo(0)">Inicio</button>
+    <button class="menu-btn" onclick="goTo(1)">Carlos</button>
+    <button class="menu-btn" onclick="goTo(2)">El problema</button>
+    <button class="menu-btn" onclick="goTo(3)">La búsqueda</button>
+    <button class="menu-btn" onclick="goTo(4)">La solución</button>
+    <button class="menu-btn" onclick="goTo(5)">El cambio</button>
+    <button class="menu-btn" onclick="goTo(6)">Tu turno</button>
+    <button class="menu-btn" onclick="goTo(7)">Contacto</button>
+  </div>
+  <button id="menu-toggle" onclick="toggleMenu()">☰ Menú</button>
+</nav>
+<div id="progress"></div>
+
+<!-- ════════════════════════════════════
+     ESCENA 0 — PORTADA
+════════════════════════════════════ -->
+<div class="scene active" id="s0">
+  <div class="col center max800">
+    <div class="label anim anim-d1">Una historia real · Conecta2</div>
+    <h1 class="display anim anim-d2">
+      ¿Qué pasaría si tus redes sociales realmente <em>te hicieran vender más</em>?
+    </h1>
+    <p class="lead anim anim-d3">
+      Esta no es la historia de una agencia.<br>Es la historia de <strong>Carlos</strong>, un emprendedor como tú.
+    </p>
+    <div class="anim anim-d4" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="goTo(1)">Conocer a Carlos →</button>
+      <button class="btn btn-outline" onclick="goTo(2)">Ver el problema</button>
+    </div>
+    <p class="anim anim-d5" style="margin-top:32px;font-size:12px;color:var(--gris)">
+      Navega en el orden que quieras · Usa el menú o las flechas
+    </p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ESCENA 1 — CARLOS
+════════════════════════════════════ -->
+<div class="scene" id="s1">
+  <div class="max900">
+    <div class="label anim anim-d1">Capítulo 1 · El personaje</div>
+    <div class="grid2 anim anim-d2" style="gap:40px;align-items:start">
+      <div>
+        <h2 class="display" style="font-size:clamp(1.8rem,3vw,2.8rem)">Carlos Herrera,<br><em>emprendedor xalapeño</em></h2>
+        <p class="lead">Carlos tiene una ferretería en Xalapa. Lleva <strong>tres años</strong> trabajando con esfuerzo, publicando en Facebook casi todos los días y hasta invirtiendo en publicidad.</p>
+        <div class="quote">
+          "Yo hago mi parte: publico, contesto mensajes, hasta pago anuncios. Pero las ventas no reflejan todo ese esfuerzo."
+        </div>
+        <button class="btn btn-ghost" onclick="goTo(2)" style="margin-top:8px">¿Qué le está pasando a Carlos? →</button>
+      </div>
+      <div class="col" style="gap:14px">
+        <div class="card" style="text-align:center;padding:32px">
+          <div style="font-size:4rem;animation:float 3s ease-in-out infinite">🧑‍🔧</div>
+          <div style="font-family:'Lora',serif;font-size:1.4rem;margin-top:12px">Carlos Herrera</div>
+          <div style="font-size:12px;color:var(--gris);margin-top:4px;letter-spacing:2px">FERRETERÍA · XALAPA</div>
+        </div>
+        <div class="grid3" style="gap:10px">
+          <div class="stat card">
+            <span class="num" style="font-size:2rem">3</span>
+            <div class="lbl">años de negocio</div>
+          </div>
+          <div class="stat card">
+            <span class="num" style="font-size:2rem">📱</span>
+            <div class="lbl">activo en redes</div>
+          </div>
+          <div class="stat card">
+            <span class="num" style="font-size:2rem;color:var(--rojo)">↓</span>
+            <div class="lbl">ventas estancadas</div>
+          </div>
+        </div>
+        <div class="card orange" style="padding:16px 20px">
+          <div style="font-size:12px;color:var(--acento);letter-spacing:2px;margin-bottom:6px">SU SITUACIÓN</div>
+          <div style="font-size:0.88rem;color:var(--gris2);line-height:1.6">Presencia en redes ✓ &nbsp;|&nbsp; Inversión en publicidad ✓ &nbsp;|&nbsp; Resultados medibles ✗</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ESCENA 2 — EL PROBLEMA (con decisión)
+════════════════════════════════════ -->
+<div class="scene" id="s2">
+  <div class="max1000">
+    <div class="label red anim anim-d1">Capítulo 2 · El conflicto</div>
+    <h2 class="display anim anim-d2" style="font-size:clamp(1.6rem,3vw,2.6rem)">Carlos sabe que algo no funciona.<br>Pero <em style="color:var(--rojo)">no sabe qué.</em></h2>
+
+    <p class="decision-intro anim anim-d3">¿Cuál crees que es su mayor problema? Elige para explorar la historia:</p>
+
+    <div class="anim anim-d3" style="max-width:680px">
+      <button class="btn-choice" onclick="selectChoice(0)">
+        <span class="choice-icon">💸</span>
+        Invierte en publicidad pero no ve retorno claro
+      </button>
+      <button class="btn-choice" onclick="selectChoice(1)">
+        <span class="choice-icon">🔄</span>
+        Ha contratado agencias que no le explican nada
+      </button>
+      <button class="btn-choice" onclick="selectChoice(2)">
+        <span class="choice-icon">🌫️</span>
+        No sabe si lo que hace va en la dirección correcta
+      </button>
+    </div>
+
+    <div id="choice-result-0" class="choice-result">
+      <strong style="color:var(--acento)">💸 El dinero sin retorno.</strong><br>
+      Carlos ha invertido en Facebook Ads sin una estrategia clara detrás. El problema no es el presupuesto, es que nadie le ha ayudado a definir a quién le habla, qué le dice y qué quiere lograr con cada peso invertido. Sin esa base, cualquier inversión es un gasto.
+    </div>
+    <div id="choice-result-1" class="choice-result">
+      <strong style="color:var(--acento)">🔄 Agencias sin rendición de cuentas.</strong><br>
+      Carlos ha pagado a agencias que le entregan publicaciones bonitas pero que nunca le explican qué está pasando con su dinero. No hay reportes, no hay métricas, no hay conversación estratégica. Para Carlos, eso es lo mismo que trabajar solo, pero más caro.
+    </div>
+    <div id="choice-result-2" class="choice-result">
+      <strong style="color:var(--acento)">🌫️ La falta de rumbo.</strong><br>
+      Carlos publica contenido, pero sin un objetivo claro detrás de cada publicación. ¿Busca más visitas? ¿Más llamadas? ¿Más ventas en tienda? Sin saberlo, cada acción en redes es un tiro al aire. Y eso, después de tres años, genera agotamiento y frustración.
+    </div>
+
+    <div class="anim anim-d4" style="margin-top:24px">
+      <p style="font-size:0.88rem;color:var(--gris);margin-bottom:12px">La realidad es que Carlos vive los <strong style="color:var(--gris2)">tres problemas al mismo tiempo.</strong></p>
+      <button class="btn btn-ghost" onclick="goTo(3)">¿Qué necesita entonces? →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ESCENA 3 — LA BÚSQUEDA
+════════════════════════════════════ -->
+<div class="scene" id="s3">
+  <div class="max900">
+    <div class="label gray anim anim-d1">Capítulo 3 · La búsqueda</div>
+    <h2 class="display anim anim-d2" style="font-size:clamp(1.6rem,3vw,2.6rem)">Lo que Carlos realmente <em>necesita</em></h2>
+    <p class="lead anim anim-d2">No es otra agencia que le entregue publicaciones. Carlos necesita algo diferente.</p>
+
+    <div class="timeline anim anim-d3">
+      <div class="tline-item">
+        <div class="tline-dot">🧭</div>
+        <div class="tline-content">
+          <h3>Alguien que entienda su negocio, no solo sus redes</h3>
+          <p>Un equipo que sepa qué vende, a quién le vende y qué lo diferencia en Xalapa. Que la estrategia digital nazca del negocio, no al revés.</p>
+        </div>
+      </div>
+      <div class="tline-item">
+        <div class="tline-dot">📊</div>
+        <div class="tline-content">
+          <h3>Claridad total sobre en qué se invierte su dinero</h3>
+          <p>Reportes reales, métricas que importen, explicaciones en lenguaje humano. Sin misterios, sin excusas.</p>
+        </div>
+      </div>
+      <div class="tline-item">
+        <div class="tline-dot">🤝</div>
+        <div class="tline-content">
+          <h3>Un aliado que tome decisiones junto a él</h3>
+          <p>No un proveedor que ejecuta órdenes. Un socio estratégico que proponga, anticipe y acompañe cada paso del crecimiento.</p>
+        </div>
+      </div>
+      <div class="tline-item">
+        <div class="tline-dot">📅</div>
+        <div class="tline-content">
+          <h3>Un plan con dirección y continuidad</h3>
+          <p>No publicaciones sueltas. Un plan trimestral con objetivos claros, acciones concretas y seguimiento constante.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hbox anim anim-d4" style="margin-top:28px">
+      <p style="font-size:1rem;color:var(--gris2);line-height:1.7">
+        En pocas palabras: Carlos necesita un <strong style="color:var(--blanco)">departamento de marketing digital</strong>, pero sin el costo de tenerlo dentro de la empresa.
+      </p>
+    </div>
+    <button class="btn btn-primary anim anim-d5" onclick="goTo(4)" style="margin-top:24px">¿Existe esa solución? →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ESCENA 4 — LA SOLUCIÓN
+════════════════════════════════════ -->
+<div class="scene" id="s4">
+  <div class="max1000 center">
+    <div class="label anim anim-d1">Capítulo 4 · El aliado</div>
+    <h2 class="display anim anim-d2">Entonces llegó <em>Conecta2</em></h2>
+    <p class="lead anim anim-d2" style="max-width:620px;margin:0 auto 36px">No como una agencia más. Como el departamento externo de crecimiento digital que Carlos siempre necesitó.</p>
+
+    <div class="grid4 anim anim-d3" style="margin-bottom:28px">
+      <div class="card" style="text-align:center;padding:20px 16px">
+        <div style="font-size:2rem;margin-bottom:10px">🗓️</div>
+        <h3 style="font-size:0.9rem;margin-bottom:6px">Plan Trimestral</h3>
+        <p style="font-size:0.8rem;color:var(--gris);line-height:1.5">Estrategia clara con objetivos definidos cada tres meses</p>
+      </div>
+      <div class="card" style="text-align:center;padding:20px 16px">
+        <div style="font-size:2rem;margin-bottom:10px">📱</div>
+        <h3 style="font-size:0.9rem;margin-bottom:6px">Gestión Profesional</h3>
+        <p style="font-size:0.8rem;color:var(--gris);line-height:1.5">Contenido estratégico orientado a resultados reales</p>
+      </div>
+      <div class="card" style="text-align:center;padding:20px 16px">
+        <div style="font-size:2rem;margin-bottom:10px">📈</div>
+        <h3 style="font-size:0.9rem;margin-bottom:6px">Reportes Reales</h3>
+        <p style="font-size:0.8rem;color:var(--gris);line-height:1.5">Métricas que importan: alcance, leads, ventas, inversión</p>
+      </div>
+      <div class="card" style="text-align:center;padding:20px 16px">
+        <div style="font-size:2rem;margin-bottom:10px">💬</div>
+        <h3 style="font-size:0.9rem;margin-bottom:6px">Decisiones Juntos</h3>
+        <p style="font-size:0.8rem;color:var(--gris);line-height:1.5">Cada acción se explica, cada resultado se analiza contigo</p>
+      </div>
+    </div>
+
+    <div class="quote anim anim-d4" style="text-align:left;max-width:640px;margin:0 auto">
+      "Por primera vez alguien me explicó <em>por qué</em> estábamos haciendo cada cosa. No solo me entregaban publicaciones, me mostraban hacia dónde íbamos." — Carlos, 3 meses después
+    </div>
+
+    <div class="anim anim-d5" style="display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="goTo(5)">Ver la transformación →</button>
+      <button class="btn btn-outline" onclick="goTo(3)">← Volver al problema</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ESCENA 5 — EL CAMBIO
+════════════════════════════════════ -->
+<div class="scene" id="s5">
+  <div class="max1000">
+    <div class="label green anim anim-d1">Capítulo 5 · La transformación</div>
+    <h2 class="display anim anim-d2" style="font-size:clamp(1.6rem,3vw,2.6rem)">3 meses después, Carlos <em style="color:var(--verde)">ya no reconoce el problema.</em></h2>
+
+    <div class="grid3 anim anim-d3" style="margin-bottom:28px">
+      <div class="card green" style="padding:28px">
+        <div style="font-family:'Lora',serif;font-size:2.4rem;color:var(--verde);margin-bottom:10px">↑</div>
+        <h3 style="font-size:1rem;margin-bottom:8px">Más clientes nuevos</h3>
+        <p style="font-size:0.88rem;color:var(--gris);line-height:1.6">Cada semana llegan nuevos clientes a la ferretería, atraídos por una estrategia digital efectiva y medible.</p>
+      </div>
+      <div class="card green" style="padding:28px">
+        <div style="font-family:'Lora',serif;font-size:2.4rem;color:var(--verde);margin-bottom:10px">🏆</div>
+        <h3 style="font-size:1rem;margin-bottom:8px">Reconocimiento de marca</h3>
+        <p style="font-size:0.88rem;color:var(--gris);line-height:1.6">La ferretería de Carlos ahora es referencia en su zona. Su marca creció en Xalapa.</p>
+      </div>
+      <div class="card green" style="padding:28px">
+        <div style="font-family:'Lora',serif;font-size:2.4rem;color:var(--verde);margin-bottom:10px">✓</div>
+        <h3 style="font-size:1rem;margin-bottom:8px">Claridad para decidir</h3>
+        <p style="font-size:0.88rem;color:var(--gris);line-height:1.6">Carlos sabe exactamente en qué se invierte cada peso y puede tomar decisiones con confianza.</p>
+      </div>
+    </div>
+
+    <div class="grid2 anim anim-d4" style="gap:20px;align-items:start">
+      <div class="quote" style="border-color:var(--verde)">
+        "Por fin entiendo mi inversión y veo resultados reales. Conecta2 no solo gestiona mis redes, construyó conmigo el camino hacia el crecimiento."
+        <div style="margin-top:10px;font-size:0.85rem;color:var(--gris);font-style:normal">— Carlos Herrera · Ferretería Xalapa</div>
+      </div>
+      <div class="hbox" style="padding:24px">
+        <p style="font-size:0.9rem;color:var(--gris2);line-height:1.7;margin-bottom:16px">
+          La historia de Carlos no es excepcional. Es la historia de decenas de emprendedores en Xalapa que tienen el potencial, pero les falta el acompañamiento correcto.
+        </p>
+        <button class="btn btn-primary" onclick="goTo(6)" style="width:100%;justify-content:center">
+          ¿Es también tu historia? →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ESCENA 6 — TU TURNO (CTA)
+════════════════════════════════════ -->
+<div class="scene" id="s6">
+  <div class="col center max800">
+    <div class="label anim anim-d1">Moraleja · Tu turno</div>
+    <h2 class="display anim anim-d2">Tu negocio merece una estrategia digital que <em>realmente funcione.</em></h2>
+    <p class="lead anim anim-d3">
+      En Conecta2 no solo gestionamos tus redes. Construimos contigo el camino hacia el crecimiento, con estrategia clara, reportes transparentes y resultados medibles.
+    </p>
+
+    <div class="grid3 anim anim-d3" style="margin-bottom:32px;text-align:left">
+      <div class="card" style="padding:18px 20px">
+        <div style="font-size:1.4rem;margin-bottom:8px">✅</div>
+        <div style="font-size:0.88rem;color:var(--gris2)">Sin contratos eternos</div>
+      </div>
+      <div class="card" style="padding:18px 20px">
+        <div style="font-size:1.4rem;margin-bottom:8px">✅</div>
+        <div style="font-size:0.88rem;color:var(--gris2)">Reportes mensuales reales</div>
+      </div>
+      <div class="card" style="padding:18px 20px">
+        <div style="font-size:1.4rem;margin-bottom:8px">✅</div>
+        <div style="font-size:0.88rem;color:var(--gris2)">Estrategia orientada a ventas</div>
+      </div>
+    </div>
+
+    <div class="anim anim-d4" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" style="font-size:1rem;padding:16px 32px" onclick="goTo(7)">
+        🚀 Agenda tu diagnóstico gratuito
+      </button>
+      <button class="btn btn-outline" onclick="goTo(1)">
+        ← Volver al inicio de la historia
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ESCENA 7 — CONTACTO
+════════════════════════════════════ -->
+<div class="scene" id="s7">
+  <div class="col center max800">
+    <div class="anim anim-d1" style="font-family:'Lora',serif;font-size:4rem;margin-bottom:4px">
+      Conecta<span style="color:var(--acento)">2</span>
+    </div>
+    <p class="anim anim-d2" style="font-size:12px;letter-spacing:5px;color:var(--gris);text-transform:uppercase;margin-bottom:40px">
+      Estrategia digital orientada a resultados
+    </p>
+
+    <div class="grid3 anim anim-d3" style="margin-bottom:40px;text-align:left">
+      <div class="card" style="padding:20px 24px">
+        <div style="font-size:1.3rem;margin-bottom:8px">🌐</div>
+        <div style="font-size:0.8rem;color:var(--gris);margin-bottom:2px">Sitio web</div>
+        <div style="font-size:0.95rem">www.conecta2.mx</div>
+      </div>
+      <div class="card" style="padding:20px 24px">
+        <div style="font-size:1.3rem;margin-bottom:8px">✉️</div>
+        <div style="font-size:0.8rem;color:var(--gris);margin-bottom:2px">Correo</div>
+        <div style="font-size:0.95rem">hola@conecta2.mx</div>
+      </div>
+      <div class="card" style="padding:20px 24px">
+        <div style="font-size:1.3rem;margin-bottom:8px">📘</div>
+        <div style="font-size:0.8rem;color:var(--gris);margin-bottom:2px">Facebook</div>
+        <div style="font-size:0.95rem">@conecta2mx</div>
+      </div>
+    </div>
+
+    <div class="anim anim-d4">
+      <div style="width:50px;height:2px;background:var(--acento);margin:0 auto 32px"></div>
+      <button class="btn btn-primary" style="font-size:1rem;padding:16px 40px">
+        ¡Agenda tu diagnóstico gratuito hoy!
+      </button>
+    </div>
+
+    <button class="btn btn-ghost anim anim-d5" onclick="goTo(0)" style="margin-top:20px;font-size:12px">
+      ↺ Ver la historia desde el inicio
+    </button>
+  </div>
+</div>
+
+<!-- ════ NAV INFERIOR ════ -->
+<div id="nav-bar">
+  <div id="emotion">
+    <span id="emotion-label">😐</span>
+    <div id="emotion-bar"><div id="emotion-fill" style="width:10%"></div></div>
+    <span id="emotion-text" style="font-size:11px;color:var(--gris)">La historia comienza</span>
+  </div>
+  <div id="chapter-label">Inicio · 1 de 8</div>
+  <div id="nav-btns">
+    <button class="nav-arrow" id="btn-prev" onclick="prevScene()" disabled>←</button>
+    <button class="nav-arrow" id="btn-next" onclick="nextScene()">→</button>
+  </div>
+</div>
+
+<script>
+const SCENES = 8;
+let current = 0;
+
+const emotions = [
+  { emoji:'😐', text:'La historia comienza', pct:10, color:'#94A3B8' },
+  { emoji:'🤔', text:'Conociendo a Carlos', pct:25, color:'#FBBF24' },
+  { emoji:'😟', text:'Identificando el problema', pct:35, color:'#EF4444' },
+  { emoji:'🔍', text:'Buscando soluciones', pct:50, color:'#F97316' },
+  { emoji:'💡', text:'¡La solución aparece!', pct:70, color:'#F97316' },
+  { emoji:'🎉', text:'La transformación', pct:88, color:'#22C55E' },
+  { emoji:'✨', text:'¿Y tu negocio?', pct:95, color:'#22C55E' },
+  { emoji:'🚀', text:'¡Conecta2 te espera!', pct:100, color:'#F97316' },
+];
+
+const chapterNames = [
+  'Inicio · 1 de 8',
+  'El personaje · 2 de 8',
+  'El conflicto · 3 de 8',
+  'La búsqueda · 4 de 8',
+  'La solución · 5 de 8',
+  'La transformación · 6 de 8',
+  'Tu turno · 7 de 8',
+  'Contacto · 8 de 8',
+];
+
+function goTo(idx) {
+  if (idx < 0 || idx >= SCENES) return;
+
+  // salir de actual
+  const prev = document.getElementById('s' + current);
+  prev.classList.remove('active');
+  // reset animaciones
+  prev.querySelectorAll('.anim').forEach(el => {
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = '';
+  });
+
+  current = idx;
+
+  const next = document.getElementById('s' + current);
+  next.classList.add('active');
+
+  // progress bar
+  document.getElementById('progress').style.width = ((current + 1) / SCENES * 100) + '%';
+
+  // chapter label
+  document.getElementById('chapter-label').textContent = chapterNames[current];
+
+  // emotion bar
+  const e = emotions[current];
+  document.getElementById('emotion-label').textContent = e.emoji;
+  document.getElementById('emotion-fill').style.width = e.pct + '%';
+  document.getElementById('emotion-fill').style.background = e.color;
+  document.getElementById('emotion-text').textContent = e.text;
+
+  // menu buttons
+  document.querySelectorAll('.menu-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === current);
+    if (i < current) btn.classList.add('visited');
+  });
+
+  // nav arrows
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === SCENES - 1;
+}
+
+function nextScene() { goTo(current + 1); }
+function prevScene() { goTo(current - 1); }
+
+function selectChoice(idx) {
+  // deselect all
+  document.querySelectorAll('.btn-choice').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.choice-result').forEach(r => r.classList.remove('show'));
+  // select chosen
+  document.querySelectorAll('.btn-choice')[idx].classList.add('selected');
+  document.getElementById('choice-result-' + idx).classList.add('show');
+}
+
+function toggleMenu() {
+  const nav = document.getElementById('menu-nav');
+  nav.classList.toggle('open');
+}
+
+// keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextScene();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevScene();
+  if (e.key === 'Escape') document.getElementById('menu-nav').classList.remove('open');
+});
+
+// init
+goTo(0);
+</script>
+</body>
+</html>
